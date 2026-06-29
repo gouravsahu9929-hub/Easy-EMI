@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Easy EMI Calculator</title>
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#0d47a1,#1976d2);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+}
+.card{
+  width:380px;
+  background:#fff;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.25);
+}
+h2{text-align:center;color:#1565c0}
+label{display:block;margin-top:12px;font-weight:bold}
+input{
+ width:100%;padding:10px;border:1px solid #ccc;
+ border-radius:8px;margin-top:5px;
+}
+button{
+ width:100%;margin-top:16px;padding:12px;
+ border:none;border-radius:10px;
+ background:#1565c0;color:#fff;font-size:16px;
+ cursor:pointer;
+}
+.result{
+ margin-top:18px;
+ background:#f5f5f5;
+ border-radius:10px;
+ padding:12px;
+}
+table{
+ width:100%;
+ border-collapse:collapse;
+ margin-top:15px;
+ font-size:13px;
+}
+th,td{
+ border:1px solid #ddd;
+ padding:6px;
+ text-align:center;
+}
+th{background:#1565c0;color:#fff}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>Easy EMI Calculator</h2>
+
+<label>Loan Amount (₹)</label>
+<input id="loan" type="number" value="90000">
+
+<label>Interest Rate (%)</label>
+<input id="rate" type="number" value="20">
+
+<label>Loan Tenure (Months)</label>
+<input id="months" type="number" value="24">
+
+<button onclick="calc()">CALCULATE EMI</button>
+
+<div class="result">
+<p><b>Monthly EMI:</b> <span id="emi">-</span></p>
+<p><b>Total Interest:</b> <span id="interest">-</span></p>
+<p><b>Total Payment:</b> <span id="total">-</span></p>
+</div>
+
+<button onclick="makeTable()">CREATE AMORTIZATION CHART</button>
+
+<div id="table"></div>
+
+</div>
+
+<script>
+let last={};
+
+function calc(){
+ let P=+loan.value;
+ let annual=+rate.value;
+ let n=+months.value;
+ let r=annual/12/100;
+ let emi=(P*r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1);
+ let total=emi*n;
+ let interest=total-P;
+ emiText=emi.toFixed(2);
+ document.getElementById("emi").innerText="₹"+emiText;
+ document.getElementById("interest").innerText="₹"+interest.toFixed(2);
+ document.getElementById("total").innerText="₹"+total.toFixed(2);
+ last={P,r,n,emi};
+}
+
+function makeTable(){
+ if(!last.emi){calc();}
+ let bal=last.P;
+ let html="<table><tr><th>Month</th><th>EMI</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>";
+ for(let i=1;i<=last.n;i++){
+   let interest=bal*last.r;
+   let principal=last.emi-interest;
+   bal=Math.max(0,bal-principal);
+   html+=`<tr><td>${i}</td><td>₹${last.emi.toFixed(2)}</td><td>₹${interest.toFixed(2)}</td><td>₹${principal.toFixed(2)}</td><td>₹${bal.toFixed(2)}</td></tr>`;
+ }
+ html+="</table>";
+ document.getElementById("table").innerHTML=html;
+}
+calc();
+</script>
+</body>
+</html>
